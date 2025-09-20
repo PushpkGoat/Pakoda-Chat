@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pakoda Chat - Real-time 3-User Chat</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="matrix-theme">
+    <!-- Login Screen -->
+    <div id="login-screen" class="screen active">
+        <div class="login-container">
+            <div class="logo">
+                <i class="fas fa-comments"></i>
+                <h1>Pakoda Chat</h1>
+                <p>Real-time chat for exactly 3 users</p>
+            </div>
+            <form id="login-form">
+                <div class="input-group">
+                    <input type="text" id="room-input" placeholder="Enter Room Name" required>
+                    <i class="fas fa-door-open"></i>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="username-input" placeholder="Choose Username" required maxlength="20">
+                    <i class="fas fa-user"></i>
+                </div>
+                <button type="submit" id="join-btn">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Join Room
+                </button>
+            </form>
+            <div id="login-error" class="error-message"></div>
+        </div>
+    </div>
+
+    <!-- Main Chat Screen -->
+    <div id="chat-screen" class="screen">
+        <header class="chat-header">
+            <div class="header-left">
+                <h2 id="room-title">Room: </h2>
+                <div class="connection-status">
+                    <span id="connection-indicator" class="status-dot"></span>
+                    <span id="connection-text">Connected</span>
+                </div>
+            </div>
+            <div class="header-center">
+                <div class="active-users" id="active-users"></div>
+            </div>
+            <div class="header-right">
+                <button id="voice-call-btn" class="icon-btn" title="Voice Call">
+                    <i class="fas fa-phone"></i>
+                </button>
+                <button id="theme-toggle" class="icon-btn" title="Change Theme">
+                    <i class="fas fa-palette"></i>
+                </button>
+                <button id="leave-btn" class="icon-btn" title="Leave Room">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </header>
+
+        <div class="chat-container">
+            <div class="sidebar" id="sidebar">
+                <div class="sidebar-tabs">
+                    <button class="tab-btn active" data-tab="chat">
+                        <i class="fas fa-comments"></i>
+                        Chat
+                    </button>
+                    <button class="tab-btn" data-tab="games">
+                        <i class="fas fa-gamepad"></i>
+                        Games
+                    </button>
+                    <button class="tab-btn" data-tab="youtube">
+                        <i class="fas fa-play"></i>
+                        Watch
+                    </button>
+                </div>
+
+                <div id="tab-chat" class="tab-content active">
+                    <div id="messages" class="messages-container"></div>
+                    <div id="typing-indicator" class="typing-indicator"></div>
+                    
+                    <div class="message-input-container">
+                        <div class="media-buttons">
+                            <button id="image-btn" class="media-btn" title="Send Image">
+                                <i class="fas fa-image"></i>
+                            </button>
+                            <button id="video-btn" class="media-btn" title="Send Video">
+                                <i class="fas fa-video"></i>
+                            </button>
+                            <button id="voice-btn" class="media-btn" title="Voice Message">
+                                <i class="fas fa-microphone"></i>
+                            </button>
+                            <button id="gif-btn" class="media-btn" title="Send GIF">
+                                <i class="fas fa-images"></i>
+                            </button>
+                        </div>
+                        <div class="input-wrapper">
+                            <textarea id="message-input" placeholder="Type your message..." rows="1"></textarea>
+                            <button id="send-btn" class="send-button">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-games" class="tab-content">
+                    <div class="games-menu">
+                        <button class="game-btn" id="tictactoe-btn">
+                            <i class="fas fa-th"></i>
+                            Tic Tac Toe
+                        </button>
+                        <button class="game-btn" id="drawing-btn">
+                            <i class="fas fa-paint-brush"></i>
+                            Draw & Guess
+                        </button>
+                    </div>
+                    <div id="game-area"></div>
+                </div>
+
+                <div id="tab-youtube" class="tab-content">
+                    <div class="youtube-controls">
+                        <input type="text" id="youtube-url" placeholder="Enter YouTube URL">
+                        <button id="youtube-load-btn">Load Video</button>
+                    </div>
+                    <div id="youtube-player"></div>
+                    <div class="youtube-sync-info">
+                        <p>Video synced across all users in the room</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Voice Call Modal -->
+    <div id="voice-call-modal" class="modal">
+        <div class="modal-content">
+            <div class="voice-call-container">
+                <h3>Voice Call</h3>
+                <div class="call-participants" id="call-participants"></div>
+                <div class="call-controls">
+                    <button id="mute-btn" class="call-btn">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                    <button id="end-call-btn" class="call-btn end-call">
+                        <i class="fas fa-phone-slash"></i>
+                    </button>
+                </div>
+                <div class="call-status" id="call-status">Connecting...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Theme Selector Modal -->
+    <div id="theme-modal" class="modal">
+        <div class="modal-content">
+            <h3>Choose Theme</h3>
+            <div class="theme-options">
+                <button class="theme-option" data-theme="matrix">
+                    <div class="theme-preview matrix-preview"></div>
+                    <span>Matrix</span>
+                </button>
+                <button class="theme-option" data-theme="light">
+                    <div class="theme-preview light-preview"></div>
+                    <span>Light</span>
+                </button>
+                <button class="theme-option" data-theme="amoled">
+                    <div class="theme-preview amoled-preview"></div>
+                    <span>AMOLED</span>
+                </button>
+                <button class="theme-option" data-theme="blue-dark">
+                    <div class="theme-preview blue-dark-preview"></div>
+                    <span>Blue Dark</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden file inputs -->
+    <input type="file" id="image-input" accept="image/*" style="display: none;">
+    <input type="file" id="video-input" accept="video/*" style="display: none;">
+
+    <!-- Audio element for voice messages -->
+    <audio id="voice-playback" controls style="display: none;"></audio>
+
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-storage-compat.js"></script>
+    <script src="https://unpkg.com/peerjs@1.4.7/dist/peerjs.min.js"></script>
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script src="firebase-config.js"></script>
+    <script src="themes.js"></script>
+    <script src="webrtc.js"></script>
+    <script src="media.js"></script>
+    <script src="tenor.js"></script>
+    <script src="games.js"></script>
+    <script src="youtube.js"></script>
+    <script src="chat.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
